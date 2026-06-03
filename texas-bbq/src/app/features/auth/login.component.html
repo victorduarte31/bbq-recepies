@@ -1,0 +1,72 @@
+<section class="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+  <div class="card p-8 w-full max-w-md animate-slide-up">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-fire-gradient text-2xl mb-4 shadow-ember">
+        🔥
+      </div>
+      <h1 class="text-3xl text-bbq-cream">Entrar na pit</h1>
+      <p class="text-smoke-400 text-sm mt-2">
+        Acesse sua conta para gerenciar suas receitas.
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-4">
+      <div>
+        <label class="label" for="login-email">E-mail</label>
+        <input
+          id="login-email"
+          type="email"
+          autocomplete="email"
+          class="input-field"
+          placeholder="chef@bbq.tex"
+          formControlName="email"
+        />
+        @if (showError('email')) {
+          <p class="text-ember-400 text-xs mt-1">{{ emailError() }}</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="login-password">Senha</label>
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          class="input-field"
+          placeholder="Sua senha"
+          formControlName="password"
+        />
+        @if (showError('password')) {
+          <p class="text-ember-400 text-xs mt-1">A senha é obrigatória.</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="bg-bbq-deep/30 border border-bbq-red rounded-lg px-4 py-3 text-sm text-bbq-cream">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="btn-primary w-full"
+        [disabled]="loading() || form.invalid"
+      >
+        {{ loading() ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-smoke-400">
+      Ainda não tem conta?
+      <a routerLink="/cadastro" class="text-ember-400 hover:text-ember-300 font-medium">
+        Criar conta
+      </a>
+    </div>
+
+    <div class="mt-6 p-4 rounded-lg bg-smoke-800/60 border border-smoke-700 text-xs text-smoke-300">
+      <p class="font-semibold text-bbq-cream mb-1">Acesso de demonstração</p>
+      <p>E-mail: <span class="font-mono text-ember-300">chef&#64;bbq.tex</span></p>
+      <p>Senha: <span class="font-mono text-ember-300">churrasco123</span></p>
+    </div>
+  </div>
+</section>

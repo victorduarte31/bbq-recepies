@@ -1,0 +1,149 @@
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+  <header class="mb-8 animate-fade-in">
+    <p class="text-ember-400 text-sm font-semibold tracking-widest uppercase">Nova receita</p>
+    <h1 class="text-4xl text-bbq-cream mt-2">Cadastre sua brasa</h1>
+    <p class="text-smoke-300 mt-2">Compartilhe sua técnica com a comunidade.</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="card p-6 sm:p-8 space-y-6 animate-slide-up" novalidate>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label class="label" for="rc-title">Título</label>
+        <input id="rc-title" class="input-field" placeholder="Ex.: Brisket defumado" formControlName="title" />
+        @if (showError('title')) {
+          <p class="text-ember-400 text-xs mt-1">Informe o título.</p>
+        }
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="rc-desc">Descrição</label>
+        <textarea
+          id="rc-desc"
+          rows="3"
+          class="input-field resize-y"
+          placeholder="Conte rapidamente o que faz esta receita brilhar."
+          formControlName="description"
+        ></textarea>
+        @if (showError('description')) {
+          <p class="text-ember-400 text-xs mt-1">Adicione uma descrição.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="rc-cut">Corte</label>
+        <input id="rc-cut" class="input-field" placeholder="Ex.: Costela bovina" formControlName="cut" />
+      </div>
+
+      <div>
+        <label class="label" for="rc-method">Método</label>
+        <select id="rc-method" class="input-field" formControlName="method">
+          <option value="smoked">Defumado</option>
+          <option value="grilled">Grelhado</option>
+          <option value="pit">Pit</option>
+          <option value="reverse-sear">Reverse Sear</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label" for="rc-difficulty">Dificuldade</label>
+        <select id="rc-difficulty" class="input-field" formControlName="difficulty">
+          <option value="easy">Fácil</option>
+          <option value="medium">Médio</option>
+          <option value="hard">Difícil</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label" for="rc-servings">Porções</label>
+        <input id="rc-servings" type="number" min="1" class="input-field" formControlName="servings" />
+      </div>
+
+      <div>
+        <label class="label" for="rc-prep">Preparo (min)</label>
+        <input id="rc-prep" type="number" min="0" class="input-field" formControlName="prepTimeMin" />
+      </div>
+
+      <div>
+        <label class="label" for="rc-cook">Cocção (min)</label>
+        <input id="rc-cook" type="number" min="0" class="input-field" formControlName="cookTimeMin" />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="rc-image">URL da imagem (opcional)</label>
+        <input id="rc-image" class="input-field" placeholder="https://..." formControlName="imageUrl" />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="rc-tags">Tags (separadas por vírgula)</label>
+        <input id="rc-tags" class="input-field" placeholder="defumado, tradicional" formControlName="tagsRaw" />
+      </div>
+    </div>
+
+    <fieldset class="space-y-3">
+      <legend class="font-display text-2xl tracking-wide text-bbq-cream">Ingredientes</legend>
+      <div formArrayName="ingredients" class="space-y-2">
+        @for (ctrl of ingredients.controls; track $index) {
+          <div class="flex gap-2">
+            <input
+              [formControlName]="$index"
+              class="input-field flex-1"
+              [placeholder]="'Ingrediente ' + ($index + 1)"
+            />
+            <button
+              type="button"
+              class="btn-secondary px-3"
+              (click)="removeIngredient($index)"
+              [disabled]="ingredients.length <= 1"
+              aria-label="Remover ingrediente"
+            >✕</button>
+          </div>
+        }
+      </div>
+      <button type="button" class="btn-ghost text-sm" (click)="addIngredient()">
+        + Adicionar ingrediente
+      </button>
+    </fieldset>
+
+    <fieldset class="space-y-3">
+      <legend class="font-display text-2xl tracking-wide text-bbq-cream">Modo de preparo</legend>
+      <div formArrayName="steps" class="space-y-2">
+        @for (ctrl of steps.controls; track $index) {
+          <div class="flex gap-2">
+            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-smoke-800 text-ember-400 font-bold flex-shrink-0">
+              {{ $index + 1 }}
+            </span>
+            <textarea
+              [formControlName]="$index"
+              rows="2"
+              class="input-field flex-1 resize-y"
+              placeholder="Descreva esta etapa"
+            ></textarea>
+            <button
+              type="button"
+              class="btn-secondary px-3"
+              (click)="removeStep($index)"
+              [disabled]="steps.length <= 1"
+              aria-label="Remover etapa"
+            >✕</button>
+          </div>
+        }
+      </div>
+      <button type="button" class="btn-ghost text-sm" (click)="addStep()">
+        + Adicionar etapa
+      </button>
+    </fieldset>
+
+    @if (errorMessage()) {
+      <div class="bg-bbq-deep/30 border border-bbq-red rounded-lg px-4 py-3 text-sm text-bbq-cream">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="flex flex-col sm:flex-row gap-3 sm:justify-end">
+      <button type="button" class="btn-secondary" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="loading() || form.invalid">
+        {{ loading() ? 'Salvando...' : 'Salvar receita' }}
+      </button>
+    </div>
+  </form>
+</section>

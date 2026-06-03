@@ -1,0 +1,278 @@
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+  <nav class="mb-6 animate-fade-in">
+    <a routerLink="/receitas" class="text-sm text-smoke-300 hover:text-ember-400 transition-colors">
+      ← Voltar para receitas
+    </a>
+  </nav>
+
+  @if (recipe.isLoading()) {
+    <div class="card p-12 text-center animate-pulse">
+      <p class="text-smoke-300">Carregando receita...</p>
+    </div>
+  } @else if (recipe.error()) {
+    <div class="card p-8 text-center">
+      <p class="text-bbq-cream">Não foi possível carregar esta receita.</p>
+      <button class="btn-primary mt-4" type="button" (click)="recipe.reload()">Tentar novamente</button>
+    </div>
+  } @else if (recipe.value(); as r) {
+    @if (!editing()) {
+      <!-- ============= MODO VISUALIZAÇÃO ============= -->
+      <article class="card overflow-hidden animate-fade-in">
+        <div class="aspect-[21/9] overflow-hidden bg-smoke-800 relative">
+          @if (r.imageUrl) {
+            <img
+              [src]="r.imageUrl"
+              [alt]="r.title"
+              class="w-full h-full object-cover"
+            />
+          } @else {
+            <div class="w-full h-full bg-fire-gradient flex items-center justify-center text-7xl">🔥</div>
+          }
+          <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-smoke-950/80 text-bbq-cream backdrop-blur">
+            {{ r.method | methodLabel }}
+          </span>
+        </div>
+
+        <div class="p-6 sm:p-10 space-y-8">
+          <header class="space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <h1 class="font-display text-4xl sm:text-5xl tracking-wide text-bbq-cream leading-tight">
+                {{ r.title }}
+              </h1>
+              <span class="text-xs px-3 py-1 rounded bg-smoke-800 text-ember-300 whitespace-nowrap">
+                {{ r.difficulty | difficultyLabel }}
+              </span>
+            </div>
+            <p class="text-smoke-300 text-lg">{{ r.description }}</p>
+
+            @if (r.tags.length) {
+              <div class="flex flex-wrap gap-2 pt-2">
+                @for (t of r.tags; track t) {
+                  <span class="text-xs px-2 py-1 rounded-full bg-smoke-800 text-smoke-300">#{{ t }}</span>
+                }
+              </div>
+            }
+          </header>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-smoke-950/60 border border-smoke-800 rounded-xl py-3">
+              <p class="text-xs text-smoke-400 uppercase tracking-wider">Preparo</p>
+              <p class="text-bbq-cream font-bold text-lg mt-1">{{ r.prepTimeMin }} min</p>
+            </div>
+            <div class="bg-smoke-950/60 border border-smoke-800 rounded-xl py-3">
+              <p class="text-xs text-smoke-400 uppercase tracking-wider">Cocção</p>
+              <p class="text-bbq-cream font-bold text-lg mt-1">{{ r.cookTimeMin }} min</p>
+            </div>
+            <div class="bg-smoke-950/60 border border-smoke-800 rounded-xl py-3">
+              <p class="text-xs text-smoke-400 uppercase tracking-wider">Porções</p>
+              <p class="text-bbq-cream font-bold text-lg mt-1">{{ r.servings }}</p>
+            </div>
+            <div class="bg-smoke-950/60 border border-smoke-800 rounded-xl py-3">
+              <p class="text-xs text-smoke-400 uppercase tracking-wider">Corte</p>
+              <p class="text-ember-400 font-bold text-sm mt-1 leading-tight">{{ r.cut }}</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-[1fr_1.4fr] gap-8">
+            <section>
+              <h2 class="font-display text-2xl tracking-wide text-bbq-cream mb-4">Ingredientes</h2>
+              <ul class="space-y-2">
+                @for (ing of r.ingredients; track $index) {
+                  <li class="flex gap-3 items-start text-smoke-200">
+                    <span class="text-ember-500 mt-1">●</span>
+                    <span>{{ ing }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="font-display text-2xl tracking-wide text-bbq-cream mb-4">Modo de preparo</h2>
+              <ol class="space-y-3">
+                @for (step of r.steps; track $index) {
+                  <li class="flex gap-3 items-start">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-fire-gradient text-white font-bold text-sm flex-shrink-0">
+                      {{ $index + 1 }}
+                    </span>
+                    <p class="text-smoke-200 pt-1">{{ step }}</p>
+                  </li>
+                }
+              </ol>
+            </section>
+          </div>
+
+          <footer class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-smoke-800">
+            <button
+              type="button"
+              (click)="toggleLike()"
+              [disabled]="liking()"
+              [class.bg-fire-gradient]="hasLiked()"
+              [class.text-white]="hasLiked()"
+              [class.shadow-ember]="hasLiked()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold border border-smoke-700 bg-smoke-900 text-smoke-100 hover:bg-smoke-800 transition-all active:scale-95 disabled:opacity-60"
+              [attr.aria-pressed]="hasLiked()"
+            >
+              <span aria-hidden="true">{{ hasLiked() ? '❤' : '🤍' }}</span>
+              <span>{{ r.likes }}</span>
+              <span class="text-sm font-normal opacity-80">
+                {{ r.likes === 1 ? 'curtida' : 'curtidas' }}
+              </span>
+            </button>
+
+            @if (isAuthor()) {
+              <button type="button" class="btn-primary" (click)="startEdit()">
+                Editar receita
+              </button>
+            } @else {
+              <span class="text-xs text-smoke-500">
+                Apenas o autor pode editar esta receita.
+              </span>
+            }
+          </footer>
+        </div>
+      </article>
+    } @else {
+      <!-- ============= MODO EDIÇÃO ============= -->
+      <form [formGroup]="form" (ngSubmit)="submit()" class="card p-6 sm:p-8 space-y-6 animate-slide-up" novalidate>
+        <header class="space-y-1">
+          <p class="text-ember-400 text-sm font-semibold tracking-widest uppercase">Editar receita</p>
+          <h1 class="text-3xl text-bbq-cream">Ajuste os detalhes da sua brasa</h1>
+        </header>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="label" for="re-title">Título</label>
+            <input id="re-title" class="input-field" formControlName="title" />
+            @if (showError('title')) {
+              <p class="text-ember-400 text-xs mt-1">Informe o título.</p>
+            }
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="label" for="re-desc">Descrição</label>
+            <textarea id="re-desc" rows="3" class="input-field resize-y" formControlName="description"></textarea>
+            @if (showError('description')) {
+              <p class="text-ember-400 text-xs mt-1">Adicione uma descrição.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label" for="re-cut">Corte</label>
+            <input id="re-cut" class="input-field" formControlName="cut" />
+          </div>
+
+          <div>
+            <label class="label" for="re-method">Método</label>
+            <select id="re-method" class="input-field" formControlName="method">
+              <option value="smoked">Defumado</option>
+              <option value="grilled">Grelhado</option>
+              <option value="pit">Pit</option>
+              <option value="reverse-sear">Reverse Sear</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label" for="re-difficulty">Dificuldade</label>
+            <select id="re-difficulty" class="input-field" formControlName="difficulty">
+              <option value="easy">Fácil</option>
+              <option value="medium">Médio</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label" for="re-servings">Porções</label>
+            <input id="re-servings" type="number" min="1" class="input-field" formControlName="servings" />
+          </div>
+
+          <div>
+            <label class="label" for="re-prep">Preparo (min)</label>
+            <input id="re-prep" type="number" min="0" class="input-field" formControlName="prepTimeMin" />
+          </div>
+
+          <div>
+            <label class="label" for="re-cook">Cocção (min)</label>
+            <input id="re-cook" type="number" min="0" class="input-field" formControlName="cookTimeMin" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="label" for="re-image">URL da imagem (opcional)</label>
+            <input id="re-image" class="input-field" placeholder="https://..." formControlName="imageUrl" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="label" for="re-tags">Tags (separadas por vírgula)</label>
+            <input id="re-tags" class="input-field" formControlName="tagsRaw" />
+          </div>
+        </div>
+
+        <fieldset class="space-y-3">
+          <legend class="font-display text-2xl tracking-wide text-bbq-cream">Ingredientes</legend>
+          <div formArrayName="ingredients" class="space-y-2">
+            @for (ctrl of ingredients.controls; track $index) {
+              <div class="flex gap-2">
+                <input
+                  [formControlName]="$index"
+                  class="input-field flex-1"
+                  [placeholder]="'Ingrediente ' + ($index + 1)"
+                />
+                <button
+                  type="button"
+                  class="btn-secondary px-3"
+                  (click)="removeIngredient($index)"
+                  [disabled]="ingredients.length <= 1"
+                  aria-label="Remover ingrediente"
+                >✕</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn-ghost text-sm" (click)="addIngredient()">
+            + Adicionar ingrediente
+          </button>
+        </fieldset>
+
+        <fieldset class="space-y-3">
+          <legend class="font-display text-2xl tracking-wide text-bbq-cream">Modo de preparo</legend>
+          <div formArrayName="steps" class="space-y-2">
+            @for (ctrl of steps.controls; track $index) {
+              <div class="flex gap-2">
+                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-smoke-800 text-ember-400 font-bold flex-shrink-0">
+                  {{ $index + 1 }}
+                </span>
+                <textarea
+                  [formControlName]="$index"
+                  rows="2"
+                  class="input-field flex-1 resize-y"
+                  placeholder="Descreva esta etapa"
+                ></textarea>
+                <button
+                  type="button"
+                  class="btn-secondary px-3"
+                  (click)="removeStep($index)"
+                  [disabled]="steps.length <= 1"
+                  aria-label="Remover etapa"
+                >✕</button>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn-ghost text-sm" (click)="addStep()">
+            + Adicionar etapa
+          </button>
+        </fieldset>
+
+        @if (errorMessage()) {
+          <div class="bg-bbq-deep/30 border border-bbq-red rounded-lg px-4 py-3 text-sm text-bbq-cream">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <div class="flex flex-col sm:flex-row gap-3 sm:justify-end">
+          <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid">
+            {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</section>

@@ -1,0 +1,101 @@
+<div class="min-h-screen flex flex-col">
+  <header
+    class="sticky top-0 z-40 backdrop-blur-md bg-smoke-950/80 border-b border-smoke-800"
+  >
+    <nav
+      class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"
+    >
+      <a routerLink="/receitas" class="flex items-center gap-2 group">
+        <span
+          class="w-9 h-9 rounded-lg bg-fire-gradient flex items-center justify-center text-xl shadow-ember"
+          aria-hidden="true"
+          >🔥</span
+        >
+        <span class="font-display text-2xl tracking-wider text-bbq-cream">
+          TEXAS<span class="text-ember-500">BBQ</span>
+        </span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-1">
+        @for (link of navLinks; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="text-ember-400 bg-smoke-800"
+              class="px-4 py-2 rounded-lg text-sm font-medium text-smoke-200 hover:text-ember-300 hover:bg-smoke-800 transition-colors"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="hidden md:flex items-center gap-3">
+        @if (auth.user(); as user) {
+          <span class="text-sm text-smoke-300 hidden lg:inline">
+            Olá, <span class="text-bbq-cream font-medium">{{ user.name }}</span>
+          </span>
+          <button type="button" class="btn-ghost text-sm" (click)="logout()">
+            Sair
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="md:hidden p-2 rounded-lg text-smoke-200 hover:bg-smoke-800"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Abrir menu"
+      >
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          @if (!menuOpen()) {
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          } @else {
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          }
+        </svg>
+      </button>
+    </nav>
+
+    @if (menuOpen()) {
+      <div class="md:hidden border-t border-smoke-800 bg-smoke-950 animate-fade-in">
+        <ul class="px-4 py-3 space-y-1">
+          @for (link of navLinks; track link.path) {
+            <li>
+              <a
+                [routerLink]="link.path"
+                routerLinkActive="text-ember-400 bg-smoke-800"
+                (click)="closeMenu()"
+                class="block px-4 py-3 rounded-lg text-base font-medium text-smoke-200 hover:bg-smoke-800"
+              >
+                {{ link.label }}
+              </a>
+            </li>
+          }
+          @if (auth.isAuthenticated()) {
+            <li>
+              <button
+                type="button"
+                (click)="logout()"
+                class="w-full text-left px-4 py-3 rounded-lg text-base font-medium text-ember-400 hover:bg-smoke-800"
+              >
+                Sair
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </header>
+
+  <main class="flex-1 w-full">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-smoke-800 mt-12 py-8 text-center text-sm text-smoke-500">
+    <p>
+      🔥 Texas BBQ &copy; {{ year }} — Feito com fumaça e paixão.
+    </p>
+  </footer>
+</div>

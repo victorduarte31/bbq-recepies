@@ -1,0 +1,95 @@
+<section class="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+  <div class="card p-8 w-full max-w-md animate-slide-up">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-fire-gradient text-2xl mb-4 shadow-ember">
+        🥩
+      </div>
+      <h1 class="text-3xl text-bbq-cream">Vire pitmaster</h1>
+      <p class="text-smoke-400 text-sm mt-2">
+        Cadastre-se e compartilhe suas receitas com a brasa.
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-4">
+      <div>
+        <label class="label" for="reg-name">Nome</label>
+        <input
+          id="reg-name"
+          class="input-field"
+          placeholder="Como você quer ser chamado"
+          formControlName="name"
+          autocomplete="name"
+        />
+        @if (showError('name')) {
+          <p class="text-ember-400 text-xs mt-1">Informe seu nome.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="reg-email">E-mail</label>
+        <input
+          id="reg-email"
+          type="email"
+          class="input-field"
+          placeholder="seuemail@dominio.com"
+          formControlName="email"
+          autocomplete="email"
+        />
+        @if (showError('email')) {
+          <p class="text-ember-400 text-xs mt-1">Informe um e-mail válido.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="reg-password">Senha</label>
+        <input
+          id="reg-password"
+          type="password"
+          class="input-field"
+          placeholder="Mínimo de 6 caracteres"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+        @if (showError('password')) {
+          <p class="text-ember-400 text-xs mt-1">A senha precisa de no mínimo 6 caracteres.</p>
+        }
+      </div>
+
+      <div>
+        <label class="label" for="reg-confirm">Confirmar senha</label>
+        <input
+          id="reg-confirm"
+          type="password"
+          class="input-field"
+          placeholder="Repita a senha"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+        />
+        @if (form.errors?.['passwordMismatch'] && form.controls.confirmPassword.touched) {
+          <p class="text-ember-400 text-xs mt-1">As senhas não coincidem.</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="bg-bbq-deep/30 border border-bbq-red rounded-lg px-4 py-3 text-sm text-bbq-cream">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="btn-primary w-full"
+        [disabled]="loading() || form.invalid"
+      >
+        {{ loading() ? 'Criando conta...' : 'Criar conta' }}
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-smoke-400">
+      Já tem conta?
+      <a routerLink="/login" class="text-ember-400 hover:text-ember-300 font-medium">
+        Fazer login
+      </a>
+    </div>
+  </div>
+</section>

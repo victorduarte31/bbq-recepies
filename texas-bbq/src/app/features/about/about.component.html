@@ -1,0 +1,53 @@
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
+  <header class="text-center mb-12 animate-fade-in">
+    <p class="text-ember-400 text-sm font-semibold tracking-widest uppercase">Sobre</p>
+    <h1 class="text-4xl sm:text-6xl text-bbq-cream mt-2">
+      Em nome da <span class="text-ember-500">brasa</span>
+    </h1>
+    <p class="text-smoke-300 mt-4 text-lg max-w-2xl mx-auto">
+      Texas BBQ é um espaço para celebrar a tradição texana —
+      carne, fogo, paciência e madeira boa.
+    </p>
+  </header>
+
+  <div class="grid md:grid-cols-3 gap-6 mb-12">
+    @for (pillar of pillars; track pillar.title) {
+      <article class="card p-6 text-center animate-slide-up">
+        <div class="text-4xl mb-3">{{ pillar.icon }}</div>
+        <h2 class="font-display text-2xl text-bbq-cream tracking-wide">{{ pillar.title }}</h2>
+        <p class="text-smoke-300 text-sm mt-2 leading-relaxed">{{ pillar.body }}</p>
+      </article>
+    }
+  </div>
+
+  <article class="card p-6 sm:p-8 mb-8 animate-fade-in">
+    <h2 class="font-display text-3xl text-bbq-cream tracking-wide mb-4">Nossa missão</h2>
+    <p class="text-smoke-200 leading-relaxed">
+      Compartilhar receitas, técnicas e histórias do churrasco texano em um lugar fácil
+      de explorar — seja você um pitmaster experiente ou alguém que acabou de comprar
+      o primeiro defumador. Aqui, low-and-slow é regra e o sabor da fumaça é assinatura.
+    </p>
+  </article>
+
+  <article class="card p-6 sm:p-8 mb-8 animate-fade-in">
+    <h2 class="font-display text-3xl text-bbq-cream tracking-wide mb-4">Como participar</h2>
+    <ul class="space-y-3 text-smoke-200">
+      <li class="flex gap-3">
+        <span class="text-ember-400 font-bold">01.</span>
+        Crie sua conta gratuitamente.
+      </li>
+      <li class="flex gap-3">
+        <span class="text-ember-400 font-bold">02.</span>
+        Cadastre receitas testadas com fotos, cortes, tempos e técnicas.
+      </li>
+      <li class="flex gap-3">
+        <span class="text-ember-400 font-bold">03.</span>
+        Inspire e seja inspirado pela comunidade.
+      </li>
+    </ul>
+  </article>
+
+  <div class="text-center">
+    <a routerLink="/receitas" class="btn-primary">Explorar receitas</a>
+  </div>
+</section>

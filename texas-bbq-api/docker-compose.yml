@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: texas-bbq-db
+    environment:
+      POSTGRES_DB: texasbbq
+      POSTGRES_USER: texasbbq
+      POSTGRES_PASSWORD: texasbbq
+    ports:
+      - "5432:5432"
+    volumes:
+      - texas_bbq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U texasbbq -d texasbbq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: texas-bbq-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/texasbbq
+      DB_USER: texasbbq
+      DB_PASSWORD: texasbbq
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-this-must-be-at-least-32-bytes-long-secret-key}
+      JWT_ISSUER: texas-bbq-api
+      JWT_TTL_SECONDS: "604800"
+    ports:
+      - "8080:8080"
+
+volumes:
+  texas_bbq_pgdata:

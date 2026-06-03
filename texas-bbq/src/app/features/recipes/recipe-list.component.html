@@ -1,0 +1,131 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+  <header class="mb-8 animate-fade-in">
+    <p class="text-ember-400 text-sm font-semibold tracking-widest uppercase">Receitas</p>
+    <h1 class="text-4xl sm:text-5xl text-bbq-cream mt-2">
+      A pit é sua: explore o melhor do <span class="text-ember-500">churrasco texano</span>
+    </h1>
+    <p class="text-smoke-300 mt-3 max-w-2xl">
+      Cortes, técnicas e tempos de fumaça testados pela comunidade.
+    </p>
+  </header>
+
+  <div class="card p-4 sm:p-6 mb-8 space-y-4">
+    <div class="grid sm:grid-cols-[1fr_auto] gap-3 sm:items-end">
+      <div>
+        <label class="label" for="search">Buscar</label>
+        <input
+          id="search"
+          class="input-field"
+          placeholder="Brisket, costela, picanha..."
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (opt of methodFilters; track opt.value) {
+          <button
+            type="button"
+            (click)="methodFilter.set(opt.value)"
+            [class.bg-fire-gradient]="methodFilter() === opt.value"
+            [class.text-white]="methodFilter() === opt.value"
+            [class.shadow-ember]="methodFilter() === opt.value"
+            class="px-4 py-2 rounded-lg text-sm font-medium border border-smoke-700 bg-smoke-900 text-smoke-200 hover:bg-smoke-800 transition-all"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-smoke-800">
+      <span class="text-xs text-smoke-400 uppercase tracking-widest font-semibold">Ordenar por</span>
+      <div class="flex flex-wrap gap-2">
+        @for (opt of sortOptions; track opt.value) {
+          <button
+            type="button"
+            (click)="sortBy.set(opt.value)"
+            [class.bg-fire-gradient]="sortBy() === opt.value"
+            [class.text-white]="sortBy() === opt.value"
+            [class.shadow-ember]="sortBy() === opt.value"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-smoke-700 bg-smoke-900 text-smoke-200 hover:bg-smoke-800 transition-all"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (recipes.isLoading()) {
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="card h-80 animate-pulse bg-smoke-900"></div>
+      }
+    </div>
+  } @else if (recipes.error()) {
+    <div class="card p-8 text-center">
+      <p class="text-bbq-cream">Não foi possível carregar as receitas.</p>
+      <button class="btn-primary mt-4" type="button" (click)="recipes.reload()">Tentar novamente</button>
+    </div>
+  } @else if (filtered().length === 0) {
+    <div class="card p-12 text-center">
+      <p class="text-2xl mb-2">🥲</p>
+      <p class="text-bbq-cream">Nenhuma receita encontrada com esses filtros.</p>
+    </div>
+  } @else {
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (recipe of filtered(); track recipe.id) {
+        <a
+          [routerLink]="['/receitas', recipe.id]"
+          class="card overflow-hidden group hover:border-ember-700 transition-all hover:-translate-y-1 animate-fade-in block focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+        >
+          <div class="aspect-[16/10] overflow-hidden bg-smoke-800 relative">
+            @if (recipe.imageUrl) {
+              <img
+                [src]="recipe.imageUrl"
+                [alt]="recipe.title"
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            } @else {
+              <div class="w-full h-full bg-fire-gradient flex items-center justify-center text-5xl">🔥</div>
+            }
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-smoke-950/80 text-bbq-cream backdrop-blur">
+              {{ recipe.method | methodLabel }}
+            </span>
+            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-smoke-950/80 text-ember-300 backdrop-blur inline-flex items-center gap-1">
+              ❤ {{ recipe.likes }}
+            </span>
+          </div>
+
+          <div class="p-5">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <h2 class="font-display text-2xl tracking-wide text-bbq-cream leading-tight">
+                {{ recipe.title }}
+              </h2>
+              <span class="text-xs px-2 py-1 rounded bg-smoke-800 text-ember-300 whitespace-nowrap">
+                {{ recipe.difficulty | difficultyLabel }}
+              </span>
+            </div>
+
+            <p class="text-smoke-300 text-sm line-clamp-2 mb-4">
+              {{ recipe.description }}
+            </p>
+
+            <div class="flex items-center justify-between text-xs text-smoke-400 border-t border-smoke-800 pt-3">
+              <span>⏱ {{ recipe.cookTimeMin }} min</span>
+              <span>👥 {{ recipe.servings }} porções</span>
+              <span class="text-ember-400">{{ recipe.cut }}</span>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  }
+
+  <div class="mt-12 card p-6 sm:p-8 text-center">
+    <h2 class="text-2xl text-bbq-cream mb-2">Tem uma receita campeã?</h2>
+    <p class="text-smoke-300 mb-4">Compartilhe com a comunidade.</p>
+    <a routerLink="/cadastrar" class="btn-primary">Cadastrar receita</a>
+  </div>
+</section>
